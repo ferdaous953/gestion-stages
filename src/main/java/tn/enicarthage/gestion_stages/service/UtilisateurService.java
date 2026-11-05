@@ -4,6 +4,7 @@ import tn.enicarthage.gestion_stages.dao.UtilisateurDao;
 import tn.enicarthage.gestion_stages.dto.UtilisateurRequest;
 import tn.enicarthage.gestion_stages.exception.ResourceNotFoundException;
 import tn.enicarthage.gestion_stages.model.Utilisateur;
+import tn.enicarthage.gestion_stages.util.MotDePasseUtil;
 
 import java.util.List;
 
@@ -25,7 +26,7 @@ public class UtilisateurService {
         Utilisateur u = new Utilisateur();
         u.setNom(request.nom().trim());
         u.setEmail(request.email().trim());
-        u.setMotDePasse(request.motDePasse());
+        u.setMotDePasse(MotDePasseUtil.hacher(request.motDePasse()));
         u.setRole(request.role().trim().toUpperCase());
         int id = dao.inserer(u);
         return obtenir(id);
@@ -38,7 +39,7 @@ public class UtilisateurService {
         existant.setEmail(request.email().trim());
         existant.setRole(request.role().trim().toUpperCase());
         if (request.motDePasse() != null && !request.motDePasse().isBlank()) {
-            existant.setMotDePasse(request.motDePasse());
+            existant.setMotDePasse(MotDePasseUtil.hacher(request.motDePasse()));
         }
         dao.modifier(existant);
         return obtenir(id);

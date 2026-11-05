@@ -8,7 +8,9 @@ import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
 import com.sun.net.httpserver.HttpExchange;
 
+import tn.enicarthage.gestion_stages.controller.OffreController;
 import tn.enicarthage.gestion_stages.controller.UtilisateurController;
+import tn.enicarthage.gestion_stages.dto.OffreRequest;
 import tn.enicarthage.gestion_stages.dto.UtilisateurRequest;
 import tn.enicarthage.gestion_stages.exception.ResourceNotFoundException;
 
@@ -40,6 +42,7 @@ public class Router {
 
     // Controleurs injectes (instancies directement ici)
     private final UtilisateurController utilisateurController = new UtilisateurController();
+    private final OffreController offreController = new OffreController();
 
     // Point d'entree unique pour toutes les requetes HTTP
     public void dispatcher(HttpExchange exchange) throws IOException {
@@ -68,7 +71,8 @@ public class Router {
         switch (segments[1]) {
             case "utilisateurs":
                 return routesUtilisateur(methode, segments, exchange);
-            // Ajoutez d'autres ressources ici : case "offres": ...
+            case "offres":
+                return routesOffre(methode, segments, exchange);
             default:
                 throw new ResourceNotFoundException("Route inconnue : /" + segments[1]);
         }
@@ -76,20 +80,13 @@ public class Router {
 
     // ---------------------------------------------------------
     // Routes pour la ressource Utilisateur
-    // GET /utilisateurs
-    // GET /utilisateurs/{id}
-    // POST /utilisateurs
-    // PUT /utilisateurs/{id}
-    // DELETE /utilisateurs/{id}
     // ---------------------------------------------------------
     private Reponse routesUtilisateur(String methode, String[] segments, HttpExchange exchange) throws IOException {
         if (segments.length == 2) {
             switch (methode) {
                 case "GET":
-                    // Lister tous les utilisateurs
                     return new Reponse(200, gson.toJson(utilisateurController.lister()));
                 case "POST": {
-                    // Creer un utilisateur (lecture du corps JSON -> DTO)
                     UtilisateurRequest request = lireCorps(exchange, UtilisateurRequest.class);
                     return new Reponse(201, gson.toJson(utilisateurController.creer(request)));
                 }
@@ -102,19 +99,58 @@ public class Router {
             int id = entier(segments[2]);
             switch (methode) {
                 case "GET":
-                    // Obtenir un utilisateur par ID
                     return new Reponse(200, gson.toJson(utilisateurController.obtenir(id)));
                 case "PUT": {
-                    // Modifier un utilisateur par ID
                     UtilisateurRequest request = lireCorps(exchange, UtilisateurRequest.class);
                     return new Reponse(200, gson.toJson(utilisateurController.modifier(id, request)));
                 }
                 case "DELETE":
-                    // Supprimer un utilisateur par ID
                     utilisateurController.supprimer(id);
                     return new Reponse(204, "");
                 default:
                     throw new IllegalArgumentException("Methode non supportee : " + methode + " /utilisateurs/{id}");
+            }
+        }
+
+        throw new ResourceNotFoundException("Route inconnue : /" + String.join("/", segments));
+    }
+
+    // ---------------------------------------------------------
+    // Routes pour la ressource Offre
+    // GET /offres
+    // GET /offres/{id}
+    // POST /offres
+    // PUT /offres/{id}
+    // DELETE /offres/{id}
+    // ---------------------------------------------------------
+    private Reponse routesOffre(String methode, String[] segments, HttpExchange exchange) throws IOException {
+        if (segments.length == 2) {
+            switch (methode) {
+                case "GET":
+                    return new Reponse(200, gson.toJson(offreController.lister()));
+                case "POST": {
+                    OffreRequest request = lireCorps(exchange, OffreRequest.class);
+                    return new Reponse(201, gson.toJson(offreController.creer(request)));
+                }
+                default:
+                    throw new IllegalArgumentException("Methode non supportee : " + methode + " /offres");
+            }
+        }
+
+        if (segments.length == 3) {
+            int id = entier(segments[2]);
+            switch (methode) {
+                case "GET":
+                    return new Reponse(200, gson.toJson(offreController.obtenir(id)));
+                case "PUT": {
+                    OffreRequest request = lireCorps(exchange, OffreRequest.class);
+                    return new Reponse(200, gson.toJson(offreController.modifier(id, request)));
+                }
+                case "DELETE":
+                    offreController.supprimer(id);
+                    return new Reponse(204, "");
+                default:
+                    throw new IllegalArgumentException("Methode non supportee : " + methode + " /offres/{id}");
             }
         }
 
@@ -160,7 +196,6 @@ public class Router {
                 os.write(bytes);
             }
         } else {
-            // Reponse sans corps (ex. 204 No Content)
             exchange.sendResponseHeaders(statut, -1);
             exchange.close();
         }

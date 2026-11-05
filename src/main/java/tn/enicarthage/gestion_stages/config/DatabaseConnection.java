@@ -23,8 +23,7 @@ public final class DatabaseConnection {
     private static final String URL = "jdbc:mysql://" + HOST + ":" + PORT + "/" + DATABASE + OPTIONS;
     private static final String SERVER_URL = "jdbc:mysql://" + HOST + ":" + PORT + "/" + OPTIONS;
 
-    private DatabaseConnection() {
-    }
+    private DatabaseConnection() {}
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);

@@ -11,7 +11,6 @@ public class UtilisateurController {
 
     private final UtilisateurService service = new UtilisateurService();
 
-    // Convertit le model en DTO de reponse (sans mot de passe)
     private UtilisateurResponse versResponse(Utilisateur u) {
         return new UtilisateurResponse(u.getId(), u.getNom(), u.getEmail(), u.getRole(), u.getCreatedAt());
     }

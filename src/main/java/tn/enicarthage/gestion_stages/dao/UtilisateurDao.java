@@ -58,6 +58,22 @@ public class UtilisateurDao {
         return Optional.empty();
     }
 
+    public Optional<Utilisateur> trouverParEmail(String email) {
+        String sql = "SELECT * FROM utilisateur WHERE email = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapper(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur base de donnees : " + e.getMessage(), e);
+        }
+        return Optional.empty();
+    }
+
     // Insere un utilisateur et retourne l'id genere par MySQL
     public int inserer(Utilisateur u) {
         String sql = "INSERT INTO utilisateur (nom, email, mot_de_passe, role) VALUES (?, ?, ?, ?)";
@@ -74,34 +90,6 @@ public class UtilisateurDao {
             }
         } catch (SQLIntegrityConstraintViolationException e) {
             throw new IllegalArgumentException("Cet email est deja utilise.");
-        } catch (SQLException e) {
-            throw new RuntimeException("Erreur base de donnees : " + e.getMessage(), e);
-        }
-    }
-
-    public boolean modifier(Utilisateur u) {
-        String sql = "UPDATE utilisateur SET nom = ?, email = ?, mot_de_passe = ?, role = ? WHERE id = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, u.getNom());
-            ps.setString(2, u.getEmail());
-            ps.setString(3, u.getMotDePasse());
-            ps.setString(4, u.getRole());
-            ps.setInt(5, u.getId());
-            return ps.executeUpdate() > 0;
-        } catch (SQLIntegrityConstraintViolationException e) {
-            throw new IllegalArgumentException("Cet email est deja utilise.");
-        } catch (SQLException e) {
-            throw new RuntimeException("Erreur base de donnees : " + e.getMessage(), e);
-        }
-    }
-
-    public boolean supprimer(int id) {
-        String sql = "DELETE FROM utilisateur WHERE id = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, id);
-            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             throw new RuntimeException("Erreur base de donnees : " + e.getMessage(), e);
         }
