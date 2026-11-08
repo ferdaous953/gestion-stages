@@ -1,2 +1,15 @@
-target/
+# Java / Maven
+backend/target/
+*.class
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+
+# Editeurs et systeme
+.idea/
 .vscode/
+.DS_Store
+Thumbs.db
