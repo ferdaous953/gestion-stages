@@ -1,107 +1,72 @@
-/* Variables du theme : couleurs, typographie, espacements.
+/* Theme « Embarquement » — mode clair uniquement.
+   Papier creme, encre, jaune signal, tomate. Aucun bleu, aucun violet, aucun degrade.
    Aucune couleur n'est ecrite en dur ailleurs que dans ce fichier. */
 
 :root {
-  --police: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --police: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --police-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  --fond: #f5f4f0;
-  --surface: #ffffff;
-  --surface-2: #faf9f6;
-  --survol: #f0eee9;
-  --encre: #17181c;
-  --encre-2: #3c3e45;
-  --doux: #6e7079;
-  --tres-doux: #9a9ca4;
-  --trait: #e6e3dc;
-  --trait-fort: #d6d2c9;
+  /* Papier */
+  --fond: #f3efe4;
+  --surface: #fffdf7;
+  --surface-2: #faf6ec;
+  --survol: #ece6d6;
+  --trait: #e2dbc8;
+  --trait-fort: #cdc4ad;
 
-  --accent: #3346d3;
-  --accent-texte: #2a3ab8;
-  --accent-fond: #eceefc;
+  /* Encre */
+  --encre: #16150f;
+  --encre-2: #3b3a33;
+  --doux: #6c695e;
+  --tres-doux: #9b9788;
 
-  --primaire: #17181c;
-  --primaire-survol: #2c2e35;
+  /* Signal (jaune des tableaux de departs) */
+  --signal: #ffcc1f;
+  --signal-fort: #f2b900;
+  --signal-fond: #fff3c4;
+  --volet: #2a2921;
+
+  /* Tomate : actions principales */
+  --tomate: #ec5a2e;
+  --tomate-survol: #d4461d;
+  --tomate-texte: #b53a15;
+  --tomate-fond: #fde6dc;
+
+  --accent: var(--tomate);
+  --accent-texte: var(--tomate-texte);
+  --accent-fond: var(--tomate-fond);
+  --primaire: var(--tomate);
+  --primaire-survol: var(--tomate-survol);
   --sur-primaire: #ffffff;
 
-  --attente: #a15c07;
-  --attente-fond: #fcf1dc;
-  --accepte: #1c7a4a;
-  --accepte-fond: #e3f3e9;
-  --accepte-plein: #1f8a53;
-  --refuse: #b42f2b;
-  --refuse-fond: #fbe7e5;
+  /* Statuts */
+  --attente: #7a5600;
+  --attente-fond: var(--signal-fond);
+  --attente-point: var(--signal-fort);
+  --accepte: #17703e;
+  --accepte-fond: #dcf1e2;
+  --accepte-plein: #1f8a4c;
+  --refuse: #b42318;
+  --refuse-fond: #fbe2dd;
 
-  --panneau-auth: #17181c;
-  --sur-panneau: #f5f4f0;
-  --logo-trait: #ffffff;
+  --voile: rgba(22, 21, 15, 0.45);
+  --ombre-1: 0 1px 0 rgba(22, 21, 15, 0.06);
+  --ombre-2: 0 2px 0 rgba(22, 21, 15, 0.05), 0 14px 30px -12px rgba(22, 21, 15, 0.22);
+  --ombre-3: 0 30px 70px -20px rgba(22, 21, 15, 0.4);
+  --ombre-dure: 4px 4px 0 var(--encre);
 
-  --voile: rgba(23, 24, 28, 0.38);
-  --ombre-1: 0 1px 2px rgba(23, 24, 28, 0.05);
-  --ombre-2: 0 1px 2px rgba(23, 24, 28, 0.04), 0 8px 24px -6px rgba(23, 24, 28, 0.1);
-  --ombre-3: 0 24px 64px -12px rgba(23, 24, 28, 0.28);
-
-  /* Teintes des avatars (aplats, pas de degrades) */
-  --av0: #dfe4fb; --av0t: #2a3ab8;
-  --av1: #e2f1e7; --av1t: #1c6b43;
-  --av2: #fbe9d8; --av2t: #9a4d0c;
-  --av3: #efe3f7; --av3t: #6b3794;
-  --av4: #def0f2; --av4t: #1b6570;
-  --av5: #f6e1e4; --av5t: #9b2d43;
+  /* Avatars (aplats chauds) */
+  --av0: #fff0b8; --av0t: #6b4d00;
+  --av1: #dcf1e2; --av1t: #17703e;
+  --av2: #fde0d3; --av2t: #a83a14;
+  --av3: #ece4d2; --av3t: #57503f;
+  --av4: #f9dfe2; --av4t: #9b2c3c;
+  --av5: #e5ecd5; --av5t: #4a5b1b;
 
   --r-sm: 8px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 18px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
 
-  --barre: 252px;
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --fond: #111214;
-    --surface: #18191c;
-    --surface-2: #1d1e22;
-    --survol: #232429;
-    --encre: #ededee;
-    --encre-2: #c9cacf;
-    --doux: #94969e;
-    --tres-doux: #6c6e76;
-    --trait: #2a2b30;
-    --trait-fort: #383a40;
-
-    --accent: #7d8cff;
-    --accent-texte: #9ea9ff;
-    --accent-fond: #1f2340;
-
-    --primaire: #ededee;
-    --primaire-survol: #ffffff;
-    --sur-primaire: #111214;
-
-    --attente: #e9a948;
-    --attente-fond: #2e2412;
-    --accepte: #5cc98c;
-    --accepte-fond: #15291d;
-    --accepte-plein: #2f9a62;
-    --refuse: #f0807a;
-    --refuse-fond: #331816;
-
-    --panneau-auth: #18191c;
-    --sur-panneau: #ededee;
-    --logo-trait: #111214;
-
-    --voile: rgba(0, 0, 0, 0.6);
-    --ombre-1: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --ombre-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -6px rgba(0, 0, 0, 0.5);
-    --ombre-3: 0 24px 64px -12px rgba(0, 0, 0, 0.7);
-
-    --av0: #23284a; --av0t: #a6b0ff;
-    --av1: #1a2f22; --av1t: #7fd3a1;
-    --av2: #33251a; --av2t: #f0b37a;
-    --av3: #2c2236; --av3t: #c9a0ea;
-    --av4: #1a2e31; --av4t: #7fcfd9;
-    --av5: #352128; --av5t: #f09bad;
-    color-scheme: dark;
-  }
 }

@@ -1,28 +1,41 @@
 import Logo from './Logo'
+import Volets from '../ui/Volets'
+
+const DESTINATIONS = ['Stage PFE', 'Alternance', "Stage d'été", 'Stage ouvrier', 'Premier poste']
 
 const ETAPES = [
-  ['Consultez', 'les offres de stage et d’alternance publiées par les entreprises.'],
-  ['Postulez', 'en joignant une lettre de motivation, en quelques secondes.'],
-  ['Suivez', 'chaque candidature jusqu’à la réponse de l’entreprise.'],
+  ['Créez votre compte', 'Étudiant ou entreprise.'],
+  ['Postulez', 'Une lettre de motivation suffit.'],
+  ['Suivez les réponses', 'Chaque statut, en temps réel.'],
 ]
 
 function CadreAuth({ children }) {
   return (
     <div className="auth">
       <section className="auth__panneau" aria-hidden="true">
-        <Logo inverse />
+        <Logo />
+
         <div className="auth__accroche">
-          <h2>Stages et alternance, du premier clic à la réponse.</h2>
+          <h2>Stages et alternance, simplement.</h2>
+
+          <div className="panneau-depart">
+            <div className="panneau-depart__ligne">
+              <Volets mots={DESTINATIONS} longueur={13} />
+            </div>
+          </div>
+
           <ol className="auth__etapes">
-            {ETAPES.map(([verbe, suite], i) => (
-              <li key={verbe}>
+            {ETAPES.map(([titre, texte], i) => (
+              <li key={titre}>
                 <span className="auth__num">{String(i + 1).padStart(2, '0')}</span>
-                <p><strong>{verbe}</strong> {suite}</p>
+                <p><strong>{titre}</strong>{texte}</p>
               </li>
             ))}
           </ol>
         </div>
-        <p className="auth__pied">Côté entreprise : publiez vos offres et traitez les candidatures au même endroit.</p>
+
+        <div className="auth__perforation" />
+        <p className="auth__pied">Côté entreprise : publiez vos offres et répondez aux candidats au même endroit.</p>
       </section>
 
       <section className="auth__formulaire">

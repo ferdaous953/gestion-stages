@@ -1,10 +1,12 @@
-import { createContext, useCallback, useContext, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { CircleAlert, CircleCheck, X } from 'lucide-react'
+import Confettis from '../components/ui/Confettis'
 
-const NotificationContext = createContext(() => {})
+const NotificationContext = createContext({ notifier: () => {}, celebrer: () => {} })
 
 export function NotificationProvider({ children }) {
   const [liste, setListe] = useState([])
+  const [fete, setFete] = useState(0)
 
   const fermer = useCallback((id) => setListe((l) => l.filter((n) => n.id !== id)), [])
 
@@ -14,9 +16,18 @@ export function NotificationProvider({ children }) {
     setTimeout(() => fermer(id), 4200)
   }, [fermer])
 
+  // Confettis (candidature envoyee, candidat accepte)
+  const celebrer = useCallback(() => {
+    setFete((f) => f + 1)
+    setTimeout(() => setFete(0), 1800)
+  }, [])
+
+  const valeur = useMemo(() => ({ notifier, celebrer }), [notifier, celebrer])
+
   return (
-    <NotificationContext.Provider value={notifier}>
+    <NotificationContext.Provider value={valeur}>
       {children}
+      {fete > 0 && <Confettis key={fete} />}
       <div className="toasts" role="status" aria-live="polite">
         {liste.map((n) => (
           <div key={n.id} className={`toast toast--${n.ton}`}>
@@ -34,5 +45,10 @@ export function NotificationProvider({ children }) {
 
 // oxlint-disable-next-line react/only-export-components
 export function useNotifier() {
-  return useContext(NotificationContext)
+  return useContext(NotificationContext).notifier
+}
+
+// oxlint-disable-next-line react/only-export-components
+export function useCelebrer() {
+  return useContext(NotificationContext).celebrer
 }

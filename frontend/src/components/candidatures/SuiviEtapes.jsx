@@ -1,32 +1,32 @@
 import { Check, X } from 'lucide-react'
 import { formaterDate } from '../../utils/dates'
 
-// Envoyee -> En cours d'examen -> Decision
+// Ligne de metro : Envoyee -> En cours d'examen -> Decision
 function SuiviEtapes({ candidature }) {
   const { statut, dateCandidature } = candidature
   const decide = statut !== 'EN_ATTENTE'
 
-  const etapes = [
-    { libelle: 'Candidature envoyée', detail: formaterDate(dateCandidature), etat: 'fait' },
-    { libelle: "En cours d'examen", detail: decide ? 'Terminé' : "L'entreprise étudie votre dossier", etat: decide ? 'fait' : 'courant' },
+  const stations = [
+    { nom: 'Envoyée', detail: formaterDate(dateCandidature), etat: 'fait' },
+    { nom: "En cours d'examen", detail: decide ? 'Terminé' : "L'entreprise étudie votre dossier", etat: decide ? 'fait' : 'courant' },
     {
-      libelle: statut === 'ACCEPTE' ? 'Candidature acceptée' : statut === 'REFUSE' ? 'Candidature refusée' : 'Réponse de l’entreprise',
-      detail: statut === 'ACCEPTE' ? "L'entreprise va vous contacter" : statut === 'REFUSE' ? "D'autres offres vous attendent" : 'En attente',
+      nom: statut === 'ACCEPTE' ? 'Acceptée' : statut === 'REFUSE' ? 'Refusée' : 'Réponse',
+      detail: statut === 'ACCEPTE' ? "L'entreprise va vous contacter" : statut === 'REFUSE' ? "D'autres offres vous attendent" : 'Prochain arrêt',
       etat: statut === 'ACCEPTE' ? 'fait' : statut === 'REFUSE' ? 'refuse' : 'a-venir',
     },
   ]
 
   return (
-    <ol className="etapes">
-      {etapes.map((e) => (
-        <li key={e.libelle} className={`etape etape--${e.etat}`}>
-          <span className="etape__puce">
-            {e.etat === 'fait' && <Check size={12} strokeWidth={3} />}
-            {e.etat === 'refuse' && <X size={12} strokeWidth={3} />}
+    <ol className={`metro ${decide ? 'metro--terminee' : ''}`}>
+      {stations.map((s) => (
+        <li key={s.nom} className={`station station--${s.etat}`}>
+          <span className="station__point">
+            {s.etat === 'fait' && <Check size={11} strokeWidth={3.5} />}
+            {s.etat === 'refuse' && <X size={11} strokeWidth={3.5} />}
           </span>
           <div>
-            <p className="etape__libelle">{e.libelle}</p>
-            <p className="etape__detail">{e.detail}</p>
+            <p className="station__nom">{s.nom}</p>
+            <p className="station__detail">{s.detail}</p>
           </div>
         </li>
       ))}

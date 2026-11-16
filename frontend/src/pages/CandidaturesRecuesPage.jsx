@@ -47,7 +47,7 @@ function CandidaturesRecuesPage() {
 
   return (
     <div className="page">
-      <EnTetePage titre="Candidatures reçues" description="Consultez chaque dossier et donnez votre réponse." />
+      <EnTetePage titre="Candidatures reçues" description="Ouvrez un dossier, lisez la lettre, puis répondez." />
 
       {erreur ? (
         <MessageErreur message={erreur} onReessayer={recharger} />

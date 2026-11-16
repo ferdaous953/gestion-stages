@@ -5,6 +5,7 @@ import Modale from '../ui/Modale'
 import Avatar from '../ui/Avatar'
 import Bouton from '../ui/Bouton'
 import BadgeStatut from '../ui/BadgeStatut'
+import Tampon from '../ui/Tampon'
 
 // Entreprise : detail d'une candidature recue + decision (« Gerer les candidatures »)
 function CandidaturePanneau({ candidature, onFermer, onChangerStatut }) {
@@ -55,6 +56,7 @@ function CandidaturePanneau({ candidature, onFermer, onChangerStatut }) {
             <GraduationCap size={15} /> {[et.filiere, et.niveau].filter(Boolean).join(' · ') || 'Filière non renseignée'}
           </p>
         </div>
+        <Tampon statut={statut} date={formaterDate(candidature.dateCandidature, { day: '2-digit', month: 'short' })} />
       </div>
 
       <div className="profil-cand__liens">
@@ -71,7 +73,6 @@ function CandidaturePanneau({ candidature, onFermer, onChangerStatut }) {
       <dl className="faits faits--pile">
         <div><dt>Offre</dt><dd>{offre?.titre}</dd></div>
         <div><dt>Reçue le</dt><dd>{formaterDate(candidature.dateCandidature, { day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>
-        <div><dt>Statut</dt><dd><BadgeStatut statut={statut} /></dd></div>
       </dl>
 
       <section>

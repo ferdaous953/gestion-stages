@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { candidaturesApi } from '../api/candidatures'
-import { useNotifier } from '../context/NotificationContext'
+import { useCelebrer, useNotifier } from '../context/NotificationContext'
 import { useRequete } from './useRequete'
 
 const MESSAGES = {
@@ -19,16 +19,18 @@ export function useCandidatures() {
 export function useGestionCandidatures() {
   const { donnees, setDonnees, ...reste } = useRequete(candidaturesApi.lister)
   const notifier = useNotifier()
+  const celebrer = useCelebrer()
 
   const changerStatut = useCallback(async (candidature, statut) => {
     try {
       const maj = await candidaturesApi.changerStatut(candidature.id, statut)
       setDonnees((liste) => liste.map((c) => (c.id === candidature.id ? { ...c, ...maj, statut } : c)))
       notifier(`${MESSAGES[statut]} ${candidature.etudiant?.nom ?? ''}`.trim())
+      if (statut === 'ACCEPTE') celebrer()
     } catch (e) {
       notifier(e.message, 'erreur')
     }
-  }, [setDonnees, notifier])
+  }, [setDonnees, notifier, celebrer])
 
   return { candidatures: donnees, changerStatut, ...reste }
 }

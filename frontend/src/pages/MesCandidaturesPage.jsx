@@ -9,7 +9,7 @@ import Chargement from '../components/ui/Chargement'
 import MessageErreur from '../components/ui/MessageErreur'
 import EtatVide from '../components/ui/EtatVide'
 import BadgeStatut from '../components/ui/BadgeStatut'
-import Avatar from '../components/ui/Avatar'
+import { codeEntreprise } from '../utils/format'
 import Bouton from '../components/ui/Bouton'
 import SuiviEtapes from '../components/candidatures/SuiviEtapes'
 
@@ -34,7 +34,7 @@ function MesCandidaturesPage() {
 
   return (
     <div className="page">
-      <EnTetePage titre="Mes candidatures" description="Retrouvez l’avancement de chaque candidature envoyée." />
+      <EnTetePage titre="Mes candidatures" description="Suivez l’avancement de chaque candidature." />
 
       {!chargement && candidatures.length > 0 && (
         <Onglets label="Filtrer par statut" options={options} valeur={filtre} onChange={setFiltre} />
@@ -58,7 +58,7 @@ function MesCandidaturesPage() {
               <li key={c.id} className={`carte-cand ${estOuverte ? 'carte-cand--ouverte' : ''}`}>
                 <button className="carte-cand__entete" onClick={() => setOuverte(estOuverte ? null : c.id)}
                   aria-expanded={estOuverte}>
-                  <Avatar nom={c.offre?.entreprise?.nomEntreprise} taille={40} forme="carre" />
+                  <span className="code-bloc">{codeEntreprise(c.offre?.entreprise?.nomEntreprise)}</span>
                   <div className="carte-cand__texte">
                     <p className="carte-cand__titre">{c.offre?.titre ?? 'Offre supprimée'}</p>
                     <p className="carte-cand__meta">

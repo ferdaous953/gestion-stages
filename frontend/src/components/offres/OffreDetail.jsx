@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Building2, CalendarDays, MapPin, Send } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Plane, Send } from 'lucide-react'
 import { formaterDate } from '../../utils/dates'
-import Avatar from '../ui/Avatar'
+import { codeEntreprise, numeroVol, ville } from '../../utils/format'
 import Bouton from '../ui/Bouton'
-import BadgeStatut from '../ui/BadgeStatut'
+import Tampon from '../ui/Tampon'
 
 function Paragraphes({ texte }) {
   if (!texte?.trim()) return <p className="texte-doux">Aucune description fournie.</p>
@@ -15,33 +15,42 @@ function OffreDetail({ offre, candidature, onPostuler }) {
   const e = offre.entreprise ?? {}
 
   return (
-    <article className="offre-detail">
+    <article className="offre-detail" key={offre.idOffre}>
       <Link to="/offres" className="lien-retour"><ArrowLeft size={16} /> Toutes les offres</Link>
 
-      <header className="offre-detail__entete">
-        <Avatar nom={e.nomEntreprise} taille={52} forme="carre" />
-        <div>
-          <p className="offre-detail__entreprise">{e.nomEntreprise}</p>
-          <h2 className="offre-detail__titre">{offre.titre}</h2>
+      <header className="itineraire">
+        <div className="itineraire__point">
+          <span className="itineraire__code">{codeEntreprise(e.nomEntreprise)}</span>
+          <span className="itineraire__nom">{e.nomEntreprise}</span>
+        </div>
+        <div className="itineraire__trajet" aria-hidden="true">
+          <span className="itineraire__avion"><Plane size={18} /></span>
+        </div>
+        <div className="itineraire__point itineraire__point--fin">
+          <span className="itineraire__code">{ville(e.adresse).slice(0, 3).toUpperCase()}</span>
+          <span className="itineraire__nom">{ville(e.adresse)}</span>
         </div>
       </header>
 
-      <dl className="faits">
-        {e.secteur && <div><dt><Building2 size={15} /> Secteur</dt><dd>{e.secteur}</dd></div>}
-        {e.adresse && <div><dt><MapPin size={15} /> Adresse</dt><dd>{e.adresse}</dd></div>}
-        <div><dt><CalendarDays size={15} /> Publiée le</dt><dd>{formaterDate(offre.createdAt)}</dd></div>
+      <h2 className="offre-detail__titre">{offre.titre}</h2>
+
+      <dl className="champs-billet">
+        <div><dt>Vol</dt><dd>{numeroVol(offre)}</dd></div>
+        <div><dt>Secteur</dt><dd>{e.secteur || '—'}</dd></div>
+        <div><dt>Publiée le</dt><dd>{formaterDate(offre.createdAt)}</dd></div>
+        <div><dt>Adresse</dt><dd>{e.adresse || '—'}</dd></div>
       </dl>
 
       <div className="offre-detail__action">
         {candidature ? (
           <div className="deja-postule">
+            <Tampon statut={candidature.statut} date={formaterDate(candidature.dateCandidature, { day: '2-digit', month: 'short' })} />
             <div>
-              <p className="deja-postule__titre">Vous avez postulé le {formaterDate(candidature.dateCandidature)}</p>
-              <BadgeStatut statut={candidature.statut} />
+              <p className="deja-postule__titre">Vous avez postulé le {formaterDate(candidature.dateCandidature)}.</p>
+              <Bouton as={Link} to="/candidatures" variante="secondaire" taille="sm" iconeFin={ArrowRight}>
+                Suivre ma candidature
+              </Bouton>
             </div>
-            <Bouton as={Link} to="/candidatures" variante="secondaire" taille="sm" iconeFin={ArrowRight}>
-              Suivre
-            </Bouton>
           </div>
         ) : (
           <Bouton taille="lg" icone={Send} onClick={onPostuler}>Postuler à cette offre</Bouton>

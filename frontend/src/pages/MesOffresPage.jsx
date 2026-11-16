@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Briefcase, Inbox, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Briefcase, Inbox, Pencil, Plane, Plus, Trash2 } from 'lucide-react'
 import { useMesOffres } from '../hooks/useOffres'
 import { useCandidatures } from '../hooks/useCandidatures'
 import { useNotifier } from '../context/NotificationContext'
 import { offresApi } from '../api/offres'
 import { formaterDate } from '../utils/dates'
+import { codeEntreprise, numeroVol, ville } from '../utils/format'
 import EnTetePage from '../components/ui/EnTetePage'
 import Bouton from '../components/ui/Bouton'
 import Chargement from '../components/ui/Chargement'
@@ -14,7 +15,7 @@ import EtatVide from '../components/ui/EtatVide'
 import Confirmation from '../components/ui/Confirmation'
 import OffreFormModale from '../components/offres/OffreFormModale'
 
-// Entreprise : « Publier une offre » + gestion de ses offres
+// Entreprise : « Publier une offre » + gestion de ses offres (presentees comme des billets)
 function MesOffresPage() {
   const { offres, setDonnees, chargement, erreur, recharger } = useMesOffres()
   const { candidatures } = useCandidatures()
@@ -43,7 +44,7 @@ function MesOffresPage() {
     setDonnees((liste) => (edition
       ? liste.map((o) => (o.idOffre === offre.idOffre ? offre : o))
       : [offre, ...liste]))
-    notifier(edition ? 'Offre mise à jour.' : 'Offre publiée. Elle est visible par les étudiants.')
+    notifier(edition ? 'Offre mise à jour.' : 'Offre publiée : les étudiants peuvent déjà y postuler.')
   }
 
   const supprimer = async () => {
@@ -63,14 +64,14 @@ function MesOffresPage() {
     <div className="page">
       <EnTetePage
         titre="Mes offres"
-        description="Publiez vos offres de stage et d’alternance et suivez les candidatures reçues."
+        description="Publiez vos offres et suivez les candidatures reçues."
         actions={offres.length > 0 && <Bouton icone={Plus} onClick={ouvrirCreation}>Publier une offre</Bouton>}
       />
 
       {erreur ? (
         <MessageErreur message={erreur} onReessayer={recharger} />
       ) : chargement ? (
-        <Chargement lignes={3} hauteur={92} />
+        <Chargement lignes={3} hauteur={120} />
       ) : offres.length === 0 ? (
         <EtatVide icone={Briefcase} titre="Aucune offre publiée"
           texte="Publiez votre première offre : les étudiants pourront y postuler immédiatement."
@@ -79,27 +80,32 @@ function MesOffresPage() {
         <ul className="liste-cartes">
           {offres.map((o) => {
             const s = stats[o.idOffre] ?? { total: 0, EN_ATTENTE: 0, ACCEPTE: 0 }
+            const e = o.entreprise ?? {}
             return (
-              <li key={o.idOffre} className="carte-offre">
-                <div className="carte-offre__principal">
-                  <p className="carte-offre__titre">{o.titre}</p>
-                  <p className="carte-offre__meta">Publiée le {formaterDate(o.createdAt)}</p>
+              <li key={o.idOffre} className="billet billet--large">
+                <div className="billet__corps">
+                  <p className="billet__trajet">
+                    <span className="billet__code">{codeEntreprise(e.nomEntreprise)}</span>
+                    <span className="billet__vol"><Plane size={13} /></span>
+                    <span className="billet__ville">{ville(e.adresse)}</span>
+                    <span className="billet__numero">{numeroVol(o)}</span>
+                  </p>
+                  <p className="billet__titre">{o.titre}</p>
+                  <p className="billet__entreprise">Publiée le {formaterDate(o.createdAt)}</p>
+                  <div className="billet__actions">
+                    <Bouton as={Link} to={`/candidatures?offre=${o.idOffre}`} variante="secondaire" taille="sm" icone={Inbox}>
+                      Voir les candidatures
+                    </Bouton>
+                    <Bouton variante="fantome" taille="sm" icone={Pencil} aria-label="Modifier" title="Modifier"
+                      onClick={() => setFormulaire({ ouvert: true, offre: o })} />
+                    <Bouton variante="fantome" taille="sm" icone={Trash2} aria-label="Supprimer" title="Supprimer"
+                      className="btn--danger-doux" onClick={() => setASupprimer(o)} />
+                  </div>
                 </div>
-
-                <div className="carte-offre__chiffres">
-                  <span><strong>{s.total}</strong> reçue{s.total > 1 ? 's' : ''}</span>
-                  <span className={s.EN_ATTENTE ? 'a-traiter' : ''}><strong>{s.EN_ATTENTE}</strong> à traiter</span>
-                  <span><strong>{s.ACCEPTE}</strong> acceptée{s.ACCEPTE > 1 ? 's' : ''}</span>
-                </div>
-
-                <div className="carte-offre__actions">
-                  <Bouton as={Link} to={`/candidatures?offre=${o.idOffre}`} variante="secondaire" taille="sm" icone={Inbox}>
-                    Candidatures
-                  </Bouton>
-                  <Bouton variante="fantome" taille="sm" icone={Pencil} aria-label="Modifier" title="Modifier"
-                    onClick={() => setFormulaire({ ouvert: true, offre: o })} />
-                  <Bouton variante="fantome" taille="sm" icone={Trash2} aria-label="Supprimer" title="Supprimer"
-                    className="btn--danger-doux" onClick={() => setASupprimer(o)} />
+                <div className="billet__talon billet__talon--chiffres">
+                  <span className="talon-chiffre"><strong>{s.total}</strong>reçue{s.total > 1 ? 's' : ''}</span>
+                  <span className={`talon-chiffre ${s.EN_ATTENTE ? 'talon-chiffre--attente' : ''}`}><strong>{s.EN_ATTENTE}</strong>à traiter</span>
+                  <span className="talon-chiffre talon-chiffre--accepte"><strong>{s.ACCEPTE}</strong>acceptée{s.ACCEPTE > 1 ? 's' : ''}</span>
                 </div>
               </li>
             )

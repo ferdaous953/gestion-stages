@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Briefcase, FileText, Inbox, LayoutGrid, LogOut, Search, UserRound } from 'lucide-react'
+import { Briefcase, Inbox, LayoutGrid, LogOut, Search, Ticket, UserRound } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { ROLES } from '../../utils/constantes'
 import Avatar from '../ui/Avatar'
@@ -7,16 +7,16 @@ import Logo from './Logo'
 
 const NAVIGATION = {
   [ROLES.ETUDIANT]: [
-    { vers: '/tableau-de-bord', libelle: 'Tableau de bord', court: 'Accueil', icone: LayoutGrid },
-    { vers: '/offres', libelle: 'Offres', court: 'Offres', icone: Search },
-    { vers: '/candidatures', libelle: 'Mes candidatures', court: 'Suivi', icone: FileText },
-    { vers: '/profil', libelle: 'Profil', court: 'Profil', icone: UserRound },
+    { vers: '/tableau-de-bord', libelle: 'Accueil', icone: LayoutGrid },
+    { vers: '/offres', libelle: 'Offres', icone: Search },
+    { vers: '/candidatures', libelle: 'Mes candidatures', court: 'Suivi', icone: Ticket },
+    { vers: '/profil', libelle: 'Profil', icone: UserRound },
   ],
   [ROLES.ENTREPRISE]: [
-    { vers: '/tableau-de-bord', libelle: 'Tableau de bord', court: 'Accueil', icone: LayoutGrid },
+    { vers: '/tableau-de-bord', libelle: 'Accueil', icone: LayoutGrid },
     { vers: '/offres', libelle: 'Mes offres', court: 'Offres', icone: Briefcase },
-    { vers: '/candidatures', libelle: 'Candidatures reçues', court: 'Reçues', icone: Inbox },
-    { vers: '/profil', libelle: 'Profil', court: 'Profil', icone: UserRound },
+    { vers: '/candidatures', libelle: 'Candidatures', court: 'Reçues', icone: Inbox },
+    { vers: '/profil', libelle: 'Profil', icone: UserRound },
   ],
 }
 
@@ -27,40 +27,31 @@ function Layout() {
 
   return (
     <div className="appli">
-      <aside className="barre">
-        <div className="barre__haut">
+      <header className="entete">
+        <div className="entete__interieur">
           <Logo />
-        </div>
 
-        <p className="barre__section">{estEntreprise ? 'Espace entreprise' : 'Espace étudiant'}</p>
-        <nav className="barre__nav" aria-label="Navigation principale">
-          {liens.map(({ vers, libelle, icone: Icone }) => (
-            <NavLink key={vers} to={vers} className="nav-lien">
-              <Icone size={18} strokeWidth={1.9} />
-              <span>{libelle}</span>
-            </NavLink>
-          ))}
-        </nav>
+          <nav className="entete__nav" aria-label="Navigation principale">
+            {liens.map(({ vers, libelle, icone: Icone }) => (
+              <NavLink key={vers} to={vers} className="nav-pilule">
+                <Icone size={16} strokeWidth={2} />
+                <span>{libelle}</span>
+              </NavLink>
+            ))}
+          </nav>
 
-        <div className="barre__bas">
-          <div className="compte">
-            <Avatar nom={utilisateur.nom} taille={34} forme={estEntreprise ? 'carre' : 'rond'} />
+          <div className="entete__compte">
             <div className="compte__texte">
               <span className="compte__nom">{utilisateur.nom}</span>
-              <span className="compte__email">{utilisateur.email}</span>
+              <span className="compte__role">{estEntreprise ? 'Entreprise' : 'Étudiant'}</span>
             </div>
-            <button className="btn btn--fantome btn--sm btn--icone" onClick={deconnecter} aria-label="Se déconnecter" title="Se déconnecter">
+            <Avatar nom={utilisateur.nom} taille={36} forme={estEntreprise ? 'carre' : 'rond'} />
+            <button className="btn btn--fantome btn--sm btn--icone" onClick={deconnecter}
+              aria-label="Se déconnecter" title="Se déconnecter">
               <LogOut size={17} />
             </button>
           </div>
         </div>
-      </aside>
-
-      <header className="mobile-haut">
-        <Logo />
-        <button className="btn btn--fantome btn--sm btn--icone" onClick={deconnecter} aria-label="Se déconnecter">
-          <LogOut size={18} />
-        </button>
       </header>
 
       <main className="contenu">
@@ -68,10 +59,10 @@ function Layout() {
       </main>
 
       <nav className="mobile-nav" aria-label="Navigation">
-        {liens.map(({ vers, court, icone: Icone }) => (
+        {liens.map(({ vers, libelle, court, icone: Icone }) => (
           <NavLink key={vers} to={vers} className="mobile-nav__lien">
             <Icone size={20} strokeWidth={1.9} />
-            <span>{court}</span>
+            <span>{court ?? libelle}</span>
           </NavLink>
         ))}
       </nav>

@@ -1,25 +1,27 @@
 import { Link } from 'react-router-dom'
-import { MapPin } from 'lucide-react'
-import { formaterRelatif } from '../../utils/dates'
-import Avatar from '../ui/Avatar'
+import { Plane } from 'lucide-react'
+import { codeEntreprise, ville } from '../../utils/format'
+import { formaterDate } from '../../utils/dates'
 import BadgeStatut from '../ui/BadgeStatut'
 
+// Une offre presentee comme un billet : code entreprise -> ville, talon detachable
 function OffreLigne({ offre, active, statut }) {
   const e = offre.entreprise ?? {}
   return (
-    <Link to={`/offres/${offre.idOffre}`} className={`offre-ligne ${active ? 'offre-ligne--active' : ''}`}
+    <Link to={`/offres/${offre.idOffre}`} className={`billet ${active ? 'billet--actif' : ''}`}
       aria-current={active ? 'true' : undefined}>
-      <Avatar nom={e.nomEntreprise} taille={40} forme="carre" />
-      <div className="offre-ligne__texte">
-        <p className="offre-ligne__titre">{offre.titre}</p>
-        <p className="offre-ligne__meta">
-          <span>{e.nomEntreprise}</span>
-          {e.adresse && <><span className="sep" /><MapPin size={13} /><span className="tronque">{e.adresse.split(',').pop().trim()}</span></>}
+      <div className="billet__corps">
+        <p className="billet__trajet">
+          <span className="billet__code">{codeEntreprise(e.nomEntreprise)}</span>
+          <span className="billet__vol"><Plane size={13} /></span>
+          <span className="billet__ville">{ville(e.adresse)}</span>
         </p>
-        <div className="offre-ligne__pied">
-          {statut ? <BadgeStatut statut={statut} /> : e.secteur && <span className="etiquette">{e.secteur}</span>}
-          <span className="offre-ligne__date">{formaterRelatif(offre.createdAt)}</span>
-        </div>
+        <p className="billet__titre">{offre.titre}</p>
+        <p className="billet__entreprise">{e.nomEntreprise}</p>
+      </div>
+      <div className="billet__talon">
+        {statut ? <BadgeStatut statut={statut} /> : <span className="billet__secteur">{e.secteur || 'Offre'}</span>}
+        <span className="billet__date">{formaterDate(offre.createdAt, { day: '2-digit', month: 'short' })}</span>
       </div>
     </Link>
   )
