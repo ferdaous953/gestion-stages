@@ -1,11 +1,8 @@
-function EtatVide({ icone: Icone, titre, texte, action, compact = false }) {
+// Message affiche quand une liste est vide (« Aucune candidature pour le moment »)
+function EtatVide({ icone: Icone, titre, texte, action }) {
   return (
-    <div className={`vide ${compact ? 'vide--compact' : ''}`}>
-      {Icone && (
-        <div className="vide__icone">
-          <Icone size={20} strokeWidth={1.75} />
-        </div>
-      )}
+    <div className="vide">
+      {Icone && <Icone size={28} className="vide__icone" />}
       <p className="vide__titre">{titre}</p>
       {texte && <p className="vide__texte">{texte}</p>}
       {action && <div className="vide__action">{action}</div>}

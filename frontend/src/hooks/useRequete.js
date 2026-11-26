@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useState } from 'react'
 
-// Les trois etats indispensables : donnees, chargement, erreur.
-export function useRequete(appel, valeurInitiale = []) {
+// Charge des donnees depuis l'API et gere les trois etats : donnees, chargement, erreur.
+// Exemple : const { donnees: offres, chargement, erreur } = useRequete(offresApi.lister)
+export function useRequete(appelApi, valeurInitiale = []) {
   const [donnees, setDonnees] = useState(valeurInitiale)
   const [chargement, setChargement] = useState(true)
   const [erreur, setErreur] = useState(null)
 
-  const recharger = useCallback(async ({ silencieux = false } = {}) => {
+  const recharger = useCallback(async () => {
+    setErreur(null)
     try {
-      if (!silencieux) setChargement(true)
-      setErreur(null)
-      setDonnees(await appel())
+      setDonnees(await appelApi())
     } catch (e) {
       setErreur(e.message)
     } finally {
       setChargement(false)
     }
-  }, [appel])
+  }, [appelApi])
 
+  // Premier chargement a l'affichage de la page
   useEffect(() => {
     recharger()
   }, [recharger])

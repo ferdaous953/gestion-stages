@@ -1,18 +1,12 @@
-// Filtre segmente : [{ cle, libelle, nombre }]
-function Onglets({ options, valeur, onChange, label }) {
+// Filtre a onglets. options : [{ cle, libelle, nombre }]
+function Onglets({ options, valeur, onChange }) {
   return (
-    <div className="onglets" role="tablist" aria-label={label}>
+    <div className="onglets" role="tablist">
       {options.map((o) => (
-        <button
-          key={o.cle}
-          role="tab"
-          type="button"
-          aria-selected={valeur === o.cle}
-          className="onglet"
-          onClick={() => onChange(o.cle)}
-        >
+        <button key={o.cle} type="button" role="tab" className="onglet"
+          aria-selected={valeur === o.cle} onClick={() => onChange(o.cle)}>
           {o.libelle}
-          {o.nombre !== undefined && <span className="onglet__nombre">{o.nombre}</span>}
+          <span className="onglet__nombre">{o.nombre}</span>
         </button>
       ))}
     </div>

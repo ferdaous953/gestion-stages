@@ -4,6 +4,7 @@ import tn.enicarthage.gestion_stages.dao.EntrepriseDao;
 import tn.enicarthage.gestion_stages.dao.EtudiantDao;
 import tn.enicarthage.gestion_stages.dao.UtilisateurDao;
 import tn.enicarthage.gestion_stages.dto.UtilisateurRequest;
+import tn.enicarthage.gestion_stages.exception.ForbiddenException;
 import tn.enicarthage.gestion_stages.exception.ResourceNotFoundException;
 import tn.enicarthage.gestion_stages.model.Utilisateur;
 
@@ -32,7 +33,7 @@ public class UtilisateurService {
         Utilisateur u = new Utilisateur();
         u.setNom(request.nom().trim());
         u.setEmail(request.email().trim());
-        u.setMotDePasse(request.motDePasse());
+        u.setMotDePasse(HachageMotDePasse.hacher(request.motDePasse()));
         u.setRole(request.role().trim().toUpperCase());
         int id = dao.inserer(u);
         // Cree la ligne etudiant / entreprise associee (heritage du diagramme de classes)
@@ -51,22 +52,37 @@ public class UtilisateurService {
         return valeur == null || valeur.isBlank() ? null : valeur.trim();
     }
 
-    public Utilisateur modifier(int id, UtilisateurRequest request) {
+    // Un utilisateur ne peut modifier que son propre compte (pas d'acteur administrateur dans le diagramme)
+    public Utilisateur modifier(Utilisateur courant, int id, UtilisateurRequest request) {
+        verifierProprietaire(courant, id);
         Utilisateur existant = obtenir(id);
         valider(request, false);
+        // Le role determine la ligne etudiant / entreprise associee : il ne peut pas changer
+        if (!existant.getRole().equalsIgnoreCase(request.role().trim())) {
+            throw new IllegalArgumentException("Le role d'un compte ne peut pas etre modifie.");
+        }
         existant.setNom(request.nom().trim());
         existant.setEmail(request.email().trim());
-        existant.setRole(request.role().trim().toUpperCase());
         if (request.motDePasse() != null && !request.motDePasse().isBlank()) {
-            existant.setMotDePasse(request.motDePasse());
+            if (request.motDePasse().length() < 4) {
+                throw new IllegalArgumentException("Mot de passe : 4 caracteres minimum.");
+            }
+            existant.setMotDePasse(HachageMotDePasse.hacher(request.motDePasse()));
         }
         dao.modifier(existant);
         return obtenir(id);
     }
 
-    public void supprimer(int id) {
+    public void supprimer(Utilisateur courant, int id) {
+        verifierProprietaire(courant, id);
         obtenir(id);
         dao.supprimer(id);
+    }
+
+    private void verifierProprietaire(Utilisateur courant, int id) {
+        if (courant.getId() != id) {
+            throw new ForbiddenException("Vous ne pouvez modifier ou supprimer que votre propre compte.");
+        }
     }
 
     // Verifie les donnees recues (le mot de passe n'est obligatoire qu'a la creation)

@@ -1,13 +1,9 @@
 import { STATUTS } from '../../utils/constantes'
 
+// Pastille de couleur : En attente (orange), Acceptée (vert), Refusée (rouge)
 function BadgeStatut({ statut }) {
   const s = STATUTS[statut] ?? STATUTS.EN_ATTENTE
-  return (
-    <span className={`badge badge--${s.ton}`}>
-      <span className="badge__point" aria-hidden="true" />
-      {s.libelle}
-    </span>
-  )
+  return <span className={`badge badge--${s.couleur}`}>{s.libelle}</span>
 }
 
 export default BadgeStatut

@@ -28,11 +28,11 @@ public class UtilisateurController {
         return versResponse(service.creer(request));
     }
 
-    public UtilisateurResponse modifier(int id, UtilisateurRequest request) {
-        return versResponse(service.modifier(id, request));
+    public UtilisateurResponse modifier(Utilisateur courant, int id, UtilisateurRequest request) {
+        return versResponse(service.modifier(courant, id, request));
     }
 
-    public void supprimer(int id) {
-        service.supprimer(id);
+    public void supprimer(Utilisateur courant, int id) {
+        service.supprimer(courant, id);
     }
 }

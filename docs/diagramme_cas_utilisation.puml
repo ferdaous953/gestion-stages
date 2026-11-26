@@ -1,0 +1,72 @@
+@startuml cas_utilisation
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F4F7FB
+  BorderColor #2D5F8F
+}
+skinparam ArrowColor #333333
+
+actor "Étudiant" as E
+actor "Entreprise" as EN
+actor "Utilisateur" as U
+U <|-- E
+U <|-- EN
+
+rectangle "Gestion des stages et de l'alternance" {
+  usecase "S'authentifier" as UC_AUTH
+
+  package "Compte" {
+    usecase "Créer un compte" as UC_COMPTE
+    usecase "Gérer son profil" as UC_PROFIL
+    usecase "Se déconnecter" as UC_DECO
+  }
+
+  package "Espace étudiant" {
+    usecase "Consulter les offres" as UC_CONSULTER
+    usecase "Rechercher / filtrer\nles offres" as UC_RECHERCHER
+    usecase "Postuler à une offre" as UC_POSTULER
+    usecase "Suivre ses candidatures" as UC_SUIVRE
+  }
+
+  package "Espace entreprise" {
+    usecase "Gérer ses offres" as UC_OFFRES
+    usecase "Publier une offre" as UC_PUBLIER
+    usecase "Modifier une offre" as UC_MODIFIER
+    usecase "Supprimer une offre" as UC_SUPPRIMER
+    usecase "Gérer les candidatures\nreçues" as UC_GERER
+    usecase "Accepter / refuser\nune candidature" as UC_DECIDER
+  }
+}
+
+U --> UC_COMPTE
+U --> UC_PROFIL
+U --> UC_DECO
+
+E --> UC_CONSULTER
+E --> UC_POSTULER
+E --> UC_SUIVRE
+
+EN --> UC_OFFRES
+EN --> UC_GERER
+
+UC_PROFIL ..> UC_AUTH : <<include>>
+UC_DECO ..> UC_AUTH : <<include>>
+UC_CONSULTER ..> UC_AUTH : <<include>>
+UC_POSTULER ..> UC_AUTH : <<include>>
+UC_SUIVRE ..> UC_AUTH : <<include>>
+UC_OFFRES ..> UC_AUTH : <<include>>
+UC_GERER ..> UC_AUTH : <<include>>
+
+UC_POSTULER ..> UC_CONSULTER : <<include>>
+UC_RECHERCHER ..> UC_CONSULTER : <<extend>>
+UC_DECIDER ..> UC_GERER : <<extend>>
+
+UC_OFFRES <|-- UC_PUBLIER
+UC_OFFRES <|-- UC_MODIFIER
+UC_OFFRES <|-- UC_SUPPRIMER
+@enduml

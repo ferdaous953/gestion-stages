@@ -1,33 +1,86 @@
-# gestion-stages
+# gestion-stages — Passerelle
+
+Application de gestion des stages et de l'alternance (projet fédérateur, ENICarthage).
+Architecture **3-tiers** : React (présentation) → API Java (traitement) → MySQL (données).
 
 ```
-Main -> ApiServer -> Router -> Controller -> Service -> DAO -> DatabaseConnection -> MySQL
+Navigateur (React)  --HTTP/JSON-->  API Java :8081  --JDBC-->  MySQL :3306
 ```
 
-## Structure
+## Organisation du projet
 
 ```
 gestion-stages-main/
-|-- backend/    <-- Java (Maven) : API sur http://localhost:8081
-|-- frontend/   <-- React (Vite) : http://localhost:5173
-|-- .gitignore
-`-- README.md
+|-- backend/                        API Java (port 8081)
+|   `-- src/main/java/tn/enicarthage/gestion_stages/
+|       |-- Main.java               point d'entree : verifie MySQL puis demarre le serveur
+|       |-- ApiServer.java          serveur HTTP (classe HttpServer de Java)
+|       |-- router/Router.java      methode + URL -> bonne methode du controller ; erreurs -> codes HTTP
+|       |-- controller/             recoit la demande, appelle le service, renvoie un DTO
+|       |-- service/                regles metier, validations, droits (403), hachage des mots de passe
+|       |-- dao/                    SEULE couche qui ecrit du SQL (JDBC + PreparedStatement)
+|       |-- dto/                    objets echanges en JSON (Request = entree, Response = sortie)
+|       |-- model/                  classes du diagramme : Utilisateur, Etudiant, Entreprise, Offre, Candidature, Statut
+|       |-- exception/              erreurs metier -> 401, 403, 404, 405, 409
+|       `-- config/DatabaseConnection.java   connexion MySQL + creation de la base (database.sql)
+|
+`-- frontend/                       site React (port 5173)
+    `-- src/
+        |-- App.jsx                 liste des pages (routes)
+        |-- api/                    appels au backend (un fichier par ressource)
+        |-- context/                utilisateur connecte (AuthContext), messages (NotificationContext)
+        |-- hooks/useRequete.js     charge des donnees : donnees / chargement / erreur
+        |-- pages/
+        |   |-- auth/               Connexion, Inscription
+        |   |-- etudiant/           Accueil, Offres (+ postuler), Mes candidatures
+        |   |-- entreprise/         Accueil, Mes offres, Candidatures recues
+        |   |-- ProfilPage.jsx      commun aux deux roles
+        |-- components/
+        |   |-- layout/             en-tete, menu, cadre des pages de connexion
+        |   |-- ui/                 petits composants reutilisables (Bouton, Champ, Modale…)
+        |   |-- offres/             carte, detail et formulaire d'une offre
+        |   |-- candidatures/       postuler, detail, liste, suivi des etapes
+        |   `-- profil/             progression du profil
+        |-- utils/                  constantes (statuts, niveaux) et format des dates
+        `-- styles/                 theme (couleurs) -> base -> layout -> composants -> pages
+```
+
+Chemin d'une requete dans le backend :
+
+```
+Router -> Controller -> Service -> DAO -> MySQL     (la reponse fait le chemin inverse)
 ```
 
 ## Lancer
 
-1. Demarrer MySQL (XAMPP -> Start sur la ligne MySQL).
-2. Premiere fois seulement, creer la base depuis `backend/` : executer `DatabaseConnection.main()`.
-3. Backend : `cd backend` puis `mvn compile exec:java` -> `http://localhost:8081`.
-4. Frontend : `cd frontend` puis `npm install` (premiere fois) et `npm run dev` -> `http://localhost:5173`.
+1. **MySQL** : XAMPP -> Start sur la ligne MySQL.
+2. **Base de donnees** (premiere fois seulement, efface les donnees existantes) : executer `DatabaseConnection.main()`.
+3. **Backend**, depuis `backend/` :
+   - avec Maven : `mvn compile exec:java`
+   - sans Maven (PowerShell) :
+     ```powershell
+     $R = "$env:USERPROFILE\.m2\repository"
+     $CP = "target\classes;$R\com\google\code\gson\gson\2.11.0\gson-2.11.0.jar;$R\com\mysql\mysql-connector-j\8.4.0\mysql-connector-j-8.4.0.jar;$R\com\google\protobuf\protobuf-java\3.25.1\protobuf-java-3.25.1.jar"
+     javac -encoding UTF-8 -d target\classes -cp $CP (Get-ChildItem -Recurse src\main\java -Filter *.java).FullName
+     Copy-Item -Recurse -Force src\main\resources\* target\classes\
+     java -cp $CP tn.enicarthage.gestion_stages.Main
+     ```
+4. **Frontend**, depuis `frontend/` : `npm install` (premiere fois) puis `npm run dev` -> http://localhost:5173
 
 Le frontend appelle `/api/...` ; Vite relaie vers `http://localhost:8081/...` (voir `frontend/vite.config.js`).
+
+## Securite
+
+- Mots de passe **haches** (SHA-256 + sel aleatoire, `service/HachageMotDePasse.java`), jamais renvoyes par l'API.
+- Requetes SQL **preparees** (`PreparedStatement`) : pas d'injection SQL.
+- Droits verifies dans les services : une entreprise ne modifie que ses offres et ne decide que sur ses candidatures,
+  un utilisateur ne modifie ou supprime que son propre compte (sinon **403**).
 
 ## Authentification
 
 1. `POST /auth/register` : creer un compte.
 2. `POST /auth/login` : renvoie un `token`.
-3. Pour toutes les routes `/utilisateurs`, ajouter dans Postman l'onglet **Headers** :
+3. Pour toutes les autres routes, ajouter dans Postman l'onglet **Headers** :
    `Authorization` = `Bearer <token>` (sinon **401**).
 4. `POST /auth/logout` : le token n'est plus valide.
 
@@ -47,10 +100,11 @@ Onglet **Body** -> **raw** -> **JSON** pour POST/PUT.
 | Lire existant | GET | /utilisateurs/1 | aucun | oui | 200 |
 | Lire inexistant | GET | /utilisateurs/9999 | aucun | oui | 404 |
 | Creer | POST | /utilisateurs | `{"nom":"Sarra","email":"sarra@test.tn","motDePasse":"abcd","role":"ENTREPRISE"}` | oui | 201 |
-| Modifier | PUT | /utilisateurs/2 | `{"nom":"Sarra B","email":"sarra@test.tn","role":"ENTREPRISE"}` | oui | 200 |
+| Modifier son compte | PUT | /utilisateurs/{son id} | `{"nom":"Ali B","email":"ali@test.tn","role":"ETUDIANT"}` | oui | 200 |
+| Modifier le compte d'un autre | PUT | /utilisateurs/{autre id} | meme corps | oui | 403 |
 | Donnees invalides | POST | /utilisateurs | `{"nom":"","email":"x","role":"AUTRE"}` | oui | 400 |
 | Methode non autorisee | PATCH | /utilisateurs/1 | aucun | oui | 405 |
-| Supprimer | DELETE | /utilisateurs/2 | aucun | oui | 204 |
+| Supprimer son compte | DELETE | /utilisateurs/{son id} | aucun | oui | 204 |
 | Deconnexion | POST | /auth/logout | aucun | oui | 204 |
 | Ancien token | GET | /utilisateurs | aucun | ancien | 401 |
 
@@ -62,7 +116,7 @@ Toutes les donnees viennent de MySQL via le backend : il faut lancer MySQL, le b
 Les offres sont publiees par les comptes ENTREPRISE depuis l'interface (aucune donnee fictive).
 
 ```
-pages/ -> hooks/ -> api/ (client.js) -> fetch /api -> backend
+page -> useRequete -> api/ (client.js) -> fetch /api -> backend
 ```
 
 ### Contrat REST attendu par le frontend

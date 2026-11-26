@@ -1,10 +1,12 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { authApi } from '../api/auth'
 import { jeton } from '../api/client'
 
+// Contexte d'authentification : l'utilisateur connecte est accessible dans toute l'application
 const AuthContext = createContext(null)
 const CLE_UTILISATEUR = 'gs.utilisateur'
 
+// Au rechargement de la page, on relit l'utilisateur garde dans le navigateur
 function lireUtilisateur() {
   try {
     return jeton.lire() ? JSON.parse(localStorage.getItem(CLE_UTILISATEUR)) : null
@@ -16,45 +18,44 @@ function lireUtilisateur() {
 export function AuthProvider({ children }) {
   const [utilisateur, setUtilisateur] = useState(lireUtilisateur)
 
-  const connecter = useCallback(async (email, motDePasse) => {
-    const { token, utilisateur: u } = await authApi.connecter(email, motDePasse)
-    jeton.ecrire(token)
+  function enregistrer(u) {
     localStorage.setItem(CLE_UTILISATEUR, JSON.stringify(u))
     setUtilisateur(u)
-    return u
-  }, [])
+  }
 
-  const inscrire = useCallback(async (donnees) => {
+  async function connecter(email, motDePasse) {
+    const reponse = await authApi.connecter(email, motDePasse) // { token, utilisateur }
+    jeton.ecrire(reponse.token)
+    enregistrer(reponse.utilisateur)
+  }
+
+  // Apres l'inscription, on connecte directement le nouvel utilisateur
+  async function inscrire(donnees) {
     await authApi.inscrire(donnees)
-    return connecter(donnees.email, donnees.motDePasse)
-  }, [connecter])
+    await connecter(donnees.email, donnees.motDePasse)
+  }
 
-  const deconnecter = useCallback(async () => {
+  async function deconnecter() {
     try {
       await authApi.deconnecter()
     } catch {
-      // token deja expire cote serveur : on nettoie quand meme
+      // token deja invalide cote serveur : on nettoie quand meme
     }
     jeton.effacer()
     localStorage.removeItem(CLE_UTILISATEUR)
     setUtilisateur(null)
-  }, [])
+  }
 
-  // Apres une modification du profil (nom)
-  const rafraichir = useCallback((partiel) => {
-    setUtilisateur((ancien) => {
-      const u = { ...ancien, ...partiel }
-      localStorage.setItem(CLE_UTILISATEUR, JSON.stringify(u))
-      return u
-    })
-  }, [])
+  // Apres une modification du profil (le nom affiche dans l'en-tete)
+  function mettreAJour(champs) {
+    enregistrer({ ...utilisateur, ...champs })
+  }
 
-  const valeur = useMemo(
-    () => ({ utilisateur, connecter, inscrire, deconnecter, rafraichir }),
-    [utilisateur, connecter, inscrire, deconnecter, rafraichir],
+  return (
+    <AuthContext.Provider value={{ utilisateur, connecter, inscrire, deconnecter, mettreAJour }}>
+      {children}
+    </AuthContext.Provider>
   )
-
-  return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>
 }
 
 // oxlint-disable-next-line react/only-export-components

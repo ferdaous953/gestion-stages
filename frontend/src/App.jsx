@@ -3,24 +3,26 @@ import { AuthProvider } from './context/AuthContext'
 import { NotificationProvider } from './context/NotificationContext'
 import Layout from './components/layout/Layout'
 import { RouteProtegee, RoutePublique, SelonRole } from './components/layout/RouteProtegee'
-import ConnexionPage from './pages/ConnexionPage'
-import InscriptionPage from './pages/InscriptionPage'
-import AccueilEtudiantPage from './pages/AccueilEtudiantPage'
-import AccueilEntreprisePage from './pages/AccueilEntreprisePage'
-import OffresPage from './pages/OffresPage'
-import MesOffresPage from './pages/MesOffresPage'
-import MesCandidaturesPage from './pages/MesCandidaturesPage'
-import CandidaturesRecuesPage from './pages/CandidaturesRecuesPage'
+
+import ConnexionPage from './pages/auth/ConnexionPage'
+import InscriptionPage from './pages/auth/InscriptionPage'
+import AccueilEtudiantPage from './pages/etudiant/AccueilEtudiantPage'
+import OffresPage from './pages/etudiant/OffresPage'
+import MesCandidaturesPage from './pages/etudiant/MesCandidaturesPage'
+import AccueilEntreprisePage from './pages/entreprise/AccueilEntreprisePage'
+import MesOffresPage from './pages/entreprise/MesOffresPage'
+import CandidaturesRecuesPage from './pages/entreprise/CandidaturesRecuesPage'
 import ProfilPage from './pages/ProfilPage'
 import IntrouvablePage from './pages/IntrouvablePage'
 
+// Une meme adresse affiche une page differente selon le role (etudiant ou entreprise)
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <NotificationProvider>
           <Routes>
-            {/* Creer un compte / S'authentifier */}
+            {/* Cas d'utilisation : Creer un compte / S'authentifier */}
             <Route element={<RoutePublique />}>
               <Route path="connexion" element={<ConnexionPage />} />
               <Route path="inscription" element={<InscriptionPage />} />

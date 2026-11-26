@@ -1,0 +1,130 @@
+/* Styles propres a certaines pages */
+
+/* ---------- Tableaux de bord ---------- */
+.accueil { display: grid; grid-template-columns: 1fr 320px; gap: 32px; align-items: center; margin-bottom: 28px; }
+.accueil__titre { font-size: 40px; }
+.accueil__phrase { font-size: 17px; color: var(--texte-doux); margin: 12px 0 22px; }
+
+.progression { padding: 20px; display: flex; flex-direction: column; gap: 12px; min-height: 120px; }
+.progression__haut { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; color: var(--texte-doux); }
+.progression__haut strong { font-size: 28px; color: var(--texte); }
+.jauge { height: 8px; border-radius: 999px; background: var(--survol); overflow: hidden; }
+.jauge span { display: block; height: 100%; background: var(--principal); }
+.progression__liste li { display: flex; align-items: center; gap: 10px; color: var(--texte-doux); padding: 2px 0; }
+.progression__liste li.fait { color: var(--texte); }
+.case { width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--bordure); display: grid; place-items: center; }
+.fait .case { background: var(--accepte); border-color: var(--accepte); color: var(--blanc); }
+
+.indicateurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+.indicateur { padding: 18px 20px; background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--arrondi-grand); }
+.indicateur__haut { display: flex; justify-content: space-between; color: var(--texte-doux); font-weight: 600; font-size: 14px; }
+.indicateur__valeur { font-size: 36px; font-weight: 700; margin-top: 6px; }
+.indicateur--attente .indicateur__icone { color: var(--attente); }
+.indicateur--accepte .indicateur__icone { color: var(--accepte); }
+
+.colonnes { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: start; }
+.bloc__entete { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.bloc__entete h2 { font-size: 21px; }
+
+/* ---------- Offres (etudiant) : liste a gauche, detail a droite ---------- */
+.filtres { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+.filtres .onglets { margin-bottom: 0; }
+
+.liste-detail { display: grid; grid-template-columns: 400px 1fr; gap: 24px; align-items: start; }
+.liste-detail__detail { position: sticky; top: 80px; padding: 28px; }
+.liste-detail__detail .vide { border: 0; }
+
+.carte-offre { display: block; padding: 16px 18px; background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--arrondi-grand); }
+.carte-offre:hover { border-color: var(--texte-doux); }
+.carte-offre--active { border-color: var(--principal); box-shadow: 0 0 0 1px var(--principal); }
+.carte-offre__haut { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.carte-offre__titre { font-weight: 700; font-size: 16px; }
+.carte-offre__entreprise { color: var(--texte-doux); }
+.carte-offre__lieu { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--texte-doux); margin-top: 6px; }
+
+.lien-retour { display: none; align-items: center; gap: 6px; color: var(--texte-doux); font-weight: 600; margin-bottom: 16px; }
+.detail-offre__entreprise { color: var(--principal); font-weight: 600; }
+.detail-offre__titre { font-size: 26px; margin: 4px 0 18px; }
+.infos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px; background: var(--gris-clair); border-radius: var(--arrondi); }
+.infos dt { font-size: 12px; color: var(--texte-doux); }
+.infos dd { font-weight: 600; margin: 0; }
+.detail-offre__action { padding: 22px 0; margin-bottom: 18px; border-bottom: 1px solid var(--bordure); }
+.deja-postule { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.sous-titre { font-size: 13px; text-transform: uppercase; color: var(--texte-doux); margin-bottom: 10px; }
+.texte-long p { white-space: pre-line; line-height: 1.7; margin-bottom: 12px; color: var(--texte); }
+.lettre { white-space: pre-line; line-height: 1.7; padding: 16px; background: var(--gris-clair); border-radius: var(--arrondi); margin-bottom: 10px; }
+
+.confirmation { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.confirmation__icone { color: var(--accepte); }
+.confirmation__actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* ---------- Mes candidatures (etudiant) ---------- */
+.carte-candidature__entete { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 18px; text-align: left; }
+.carte-candidature__entete > div { flex: 1; min-width: 0; }
+.carte-candidature__titre { font-weight: 700; }
+.carte-candidature__corps { display: grid; grid-template-columns: 260px 1fr; gap: 28px; padding: 18px; border-top: 1px solid var(--bordure); }
+
+.etape { position: relative; display: flex; gap: 12px; padding-bottom: 20px; }
+.etape:last-child { padding-bottom: 0; }
+.etape:not(:last-child)::before { content: ''; position: absolute; left: 10px; top: 24px; bottom: 0; width: 2px; background: var(--bordure); }
+.etape__point { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--bordure); background: var(--blanc); color: var(--blanc); }
+.etape--fait .etape__point { background: var(--accepte); border-color: var(--accepte); }
+.etape--en-cours .etape__point { border-color: var(--attente); background: var(--attente-fond); }
+.etape--refuse .etape__point { background: var(--refuse); border-color: var(--refuse); }
+.etape__nom { font-weight: 600; }
+.etape--a-venir .etape__nom { color: var(--texte-doux); }
+.etape__detail { font-size: 13px; color: var(--texte-doux); }
+
+/* ---------- Entreprise : offres et candidatures ---------- */
+.ligne-offre { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; }
+.ligne-offre:hover { border-color: var(--texte-doux); }
+
+.offre-entreprise { display: flex; justify-content: space-between; gap: 20px; padding: 18px 20px; }
+.offre-entreprise__titre { font-weight: 700; font-size: 16px; }
+.offre-entreprise__texte .boutons { margin-top: 12px; }
+.offre-entreprise__chiffres { display: flex; flex-direction: column; gap: 2px; text-align: right; color: var(--texte-doux); font-size: 14px; }
+.offre-entreprise__chiffres strong { color: var(--texte); font-size: 17px; }
+
+.candidat { display: flex; align-items: center; gap: 14px; }
+.candidat > div { flex: 1; }
+.candidat__nom { font-size: 19px; font-weight: 700; }
+
+/* ---------- Profil ---------- */
+.profil-entete { display: flex; align-items: center; gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--bordure); }
+.profil-entete__nom { font-size: 19px; font-weight: 700; }
+
+.choix-role { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.choix-role__carte {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; text-align: left;
+  background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--arrondi-grand);
+}
+.choix-role__carte span { font-size: 13px; color: var(--texte-doux); }
+.choix-role__carte[aria-pressed='true'] { border-color: var(--principal); box-shadow: 0 0 0 1px var(--principal); background: var(--principal-clair); }
+
+/* ---------- Page 404 ---------- */
+.introuvable { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.introuvable__code { font-size: 80px; font-weight: 700; color: var(--principal); }
+
+/* ---------- Petits ecrans (telephone) ---------- */
+@media (max-width: 900px) {
+  .accueil, .colonnes { grid-template-columns: 1fr; }
+  .accueil__titre { font-size: 30px; }
+  .indicateurs { gap: 8px; }
+  .indicateur { padding: 12px; }
+  .indicateur__valeur { font-size: 28px; }
+  .indicateur__icone { display: none; }
+
+  /* Offres : on montre la liste, OU le detail quand une offre est choisie */
+  .liste-detail { grid-template-columns: 1fr; }
+  .liste-detail__detail { display: none; position: static; padding: 20px; }
+  .avec-detail .liste-detail__liste, .avec-detail .filtres, .avec-detail .entete-page { display: none; }
+  .avec-detail .liste-detail__detail { display: block; }
+  .lien-retour { display: inline-flex; }
+  .infos { grid-template-columns: 1fr; }
+
+  .carte-candidature__corps { grid-template-columns: 1fr; }
+  .offre-entreprise { flex-direction: column; }
+  .offre-entreprise__chiffres { flex-direction: row; gap: 16px; text-align: left; }
+  .recherche--petite, .input--compact { max-width: none; width: 100%; }
+}

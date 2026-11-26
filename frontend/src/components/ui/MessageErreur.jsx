@@ -1,19 +1,13 @@
-import { CircleAlert, RotateCw } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import Bouton from './Bouton'
 
+// Affiche une erreur de chargement avec un bouton « Réessayer »
 function MessageErreur({ message, onReessayer }) {
   return (
-    <div className="alerte alerte--erreur" role="alert">
+    <div className="alerte" role="alert">
       <CircleAlert size={18} />
-      <div className="alerte__texte">
-        <strong>Impossible de charger les données.</strong>
-        <span>{message}</span>
-      </div>
-      {onReessayer && (
-        <Bouton variante="secondaire" taille="sm" icone={RotateCw} onClick={() => onReessayer()}>
-          Réessayer
-        </Bouton>
-      )}
+      <p><strong>Impossible de charger les données.</strong> {message}</p>
+      {onReessayer && <Bouton variante="secondaire" taille="sm" onClick={onReessayer}>Réessayer</Bouton>}
     </div>
   )
 }

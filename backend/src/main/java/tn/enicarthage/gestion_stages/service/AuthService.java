@@ -3,6 +3,7 @@ package tn.enicarthage.gestion_stages.service;
 import tn.enicarthage.gestion_stages.dao.UtilisateurDao;
 import tn.enicarthage.gestion_stages.dto.LoginRequest;
 import tn.enicarthage.gestion_stages.dto.UtilisateurRequest;
+import tn.enicarthage.gestion_stages.exception.ResourceNotFoundException;
 import tn.enicarthage.gestion_stages.exception.UnauthorizedException;
 import tn.enicarthage.gestion_stages.model.Utilisateur;
 
@@ -30,7 +31,8 @@ public class AuthService {
             throw new IllegalArgumentException("Email et mot de passe obligatoires.");
         }
         Utilisateur u = dao.trouverParEmail(request.email().trim());
-        if (u == null || !u.getMotDePasse().equals(request.motDePasse())) {
+        // Le mot de passe saisi est hache avec le sel stocke, puis compare au hash enregistre
+        if (u == null || !HachageMotDePasse.verifier(request.motDePasse(), u.getMotDePasse())) {
             throw new UnauthorizedException("Email ou mot de passe incorrect.");
         }
         String token = UUID.randomUUID().toString();
@@ -43,7 +45,13 @@ public class AuthService {
         if (token == null || !tokens.containsKey(token)) {
             throw new UnauthorizedException("Authentification requise : token manquant ou invalide.");
         }
-        return utilisateurService.obtenir(tokens.get(token));
+        try {
+            return utilisateurService.obtenir(tokens.get(token));
+        } catch (ResourceNotFoundException e) {
+            // Compte supprime depuis la connexion : le token n'est plus valable
+            tokens.remove(token);
+            throw new UnauthorizedException("Authentification requise : compte inexistant.");
+        }
     }
 
     public void deconnecter(String token) {

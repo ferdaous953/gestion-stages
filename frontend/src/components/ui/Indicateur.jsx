@@ -1,14 +1,13 @@
-// Chiffre cle du tableau de bord
-// ton : neutre | attente | accepte | tomate
-function Indicateur({ libelle, valeur, detail, ton = 'neutre', icone: Icone }) {
+// Un chiffre cle du tableau de bord (ex. « Candidatures envoyées : 3 »)
+// couleur : neutre | attente | accepte
+function Indicateur({ libelle, valeur, couleur = 'neutre', icone: Icone }) {
   return (
-    <div className={`indicateur indicateur--${ton}`}>
+    <div className={`indicateur indicateur--${couleur}`}>
       <div className="indicateur__haut">
         <p className="indicateur__libelle">{libelle}</p>
-        {Icone && <span className="indicateur__icone"><Icone size={17} strokeWidth={2} /></span>}
+        {Icone && <Icone size={18} className="indicateur__icone" />}
       </div>
       <p className="indicateur__valeur">{valeur}</p>
-      {detail && <p className="indicateur__detail">{detail}</p>}
     </div>
   )
 }

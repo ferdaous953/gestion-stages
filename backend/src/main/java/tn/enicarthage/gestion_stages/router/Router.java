@@ -2,7 +2,6 @@ package tn.enicarthage.gestion_stages.router;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
@@ -29,7 +28,6 @@ import tn.enicarthage.gestion_stages.model.Utilisateur;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class Router {
@@ -38,18 +36,11 @@ public class Router {
     private record Reponse(int statut, String corps) {
     }
 
-    // Gson configure pour gerer LocalDate / LocalDateTime
+    // Gson convertit Java <-> JSON. On lui apprend a ecrire les dates (LocalDateTime)
+    // au format texte ISO : "2026-11-20T14:50:01"
     private final Gson gson = new GsonBuilder()
-            .registerTypeAdapter(LocalDate.class,
-                    (JsonSerializer<LocalDate>) (src, type, ctx) -> new JsonPrimitive(src.toString()))
-            .registerTypeAdapter(LocalDate.class,
-                    (JsonDeserializer<LocalDate>) (json, type, ctx) ->
-                            json.isJsonNull() ? null : LocalDate.parse(json.getAsString()))
             .registerTypeAdapter(LocalDateTime.class,
-                    (JsonSerializer<LocalDateTime>) (src, type, ctx) -> new JsonPrimitive(src.toString()))
-            .registerTypeAdapter(LocalDateTime.class,
-                    (JsonDeserializer<LocalDateTime>) (json, type, ctx) ->
-                            json.isJsonNull() ? null : LocalDateTime.parse(json.getAsString()))
+                    (JsonSerializer<LocalDateTime>) (date, type, contexte) -> new JsonPrimitive(date.toString()))
             .create();
 
     // Controleurs injectes (instancies directement ici)
@@ -90,7 +81,9 @@ public class Router {
         } catch (IllegalArgumentException e) {
             envoyer(exchange, 400, messageErreur(e));
         } catch (Exception e) {
-            envoyer(exchange, 500, messageErreur(e));
+            // Erreur inattendue : le detail (SQL, pile d'appels) reste dans la console du serveur
+            System.err.println("Erreur 500 sur " + methode + " " + chemin + " : " + e);
+            envoyer(exchange, 500, "{\"erreur\":\"Erreur interne du serveur.\"}");
         }
     }
 
@@ -105,8 +98,7 @@ public class Router {
                 return routesAuth(methode, segments, exchange);
             case "utilisateurs":
                 // Route protegee : il faut etre connecte (sinon 401)
-                authController.verifierToken(token(exchange));
-                return routesUtilisateur(methode, segments, exchange);
+                return routesUtilisateur(methode, segments, exchange, authController.utilisateurConnecte(token(exchange)));
             case "offres":
                 return routesOffre(methode, segments, exchange, authController.utilisateurConnecte(token(exchange)));
             case "candidatures":
@@ -155,7 +147,8 @@ public class Router {
     // PUT /utilisateurs/{id}
     // DELETE /utilisateurs/{id}
     // ---------------------------------------------------------
-    private Reponse routesUtilisateur(String methode, String[] segments, HttpExchange exchange) throws IOException {
+    private Reponse routesUtilisateur(String methode, String[] segments, HttpExchange exchange, Utilisateur u)
+            throws IOException {
         if (segments.length == 2) {
             switch (methode) {
                 case "GET":
@@ -180,11 +173,11 @@ public class Router {
                 case "PUT": {
                     // Modifier un utilisateur par ID
                     UtilisateurRequest request = lireCorps(exchange, UtilisateurRequest.class);
-                    return new Reponse(200, gson.toJson(utilisateurController.modifier(id, request)));
+                    return new Reponse(200, gson.toJson(utilisateurController.modifier(u, id, request)));
                 }
                 case "DELETE":
                     // Supprimer un utilisateur par ID
-                    utilisateurController.supprimer(id);
+                    utilisateurController.supprimer(u, id);
                     return new Reponse(204, "");
                 default:
                     throw new MethodNotAllowedException("Methode non supportee : " + methode + " /utilisateurs/{id}");

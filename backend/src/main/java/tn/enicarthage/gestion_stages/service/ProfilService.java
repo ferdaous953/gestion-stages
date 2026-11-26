@@ -5,6 +5,7 @@ import tn.enicarthage.gestion_stages.dao.EtudiantDao;
 import tn.enicarthage.gestion_stages.dao.UtilisateurDao;
 import tn.enicarthage.gestion_stages.dto.ProfilRequest;
 import tn.enicarthage.gestion_stages.exception.ForbiddenException;
+import tn.enicarthage.gestion_stages.exception.ResourceNotFoundException;
 import tn.enicarthage.gestion_stages.model.Entreprise;
 import tn.enicarthage.gestion_stages.model.Etudiant;
 import tn.enicarthage.gestion_stages.model.Utilisateur;
@@ -15,29 +16,27 @@ public class ProfilService {
     private final EtudiantDao etudiantDao = new EtudiantDao();
     private final EntrepriseDao entrepriseDao = new EntrepriseDao();
 
-    // Profil etudiant de l'utilisateur connecte (403 si ce n'est pas un etudiant).
-    // Cree la ligne si le compte a ete cree avant la table etudiant.
+    // Etudiant correspondant a l'utilisateur connecte (403 si ce n'est pas un etudiant).
+    // La ligne etudiant est creee a l'inscription (UtilisateurService.creer).
     public Etudiant etudiant(Utilisateur u) {
         if (!"ETUDIANT".equals(u.getRole())) {
             throw new ForbiddenException("Action reservee aux etudiants.");
         }
         Etudiant e = etudiantDao.trouverParUtilisateur(u.getId());
         if (e == null) {
-            etudiantDao.inserer(u.getId(), null, null, null);
-            e = etudiantDao.trouverParUtilisateur(u.getId());
+            throw new ResourceNotFoundException("Profil etudiant introuvable.");
         }
         return e;
     }
 
-    // Profil entreprise de l'utilisateur connecte (403 si ce n'est pas une entreprise)
+    // Entreprise correspondant a l'utilisateur connecte (403 si ce n'est pas une entreprise)
     public Entreprise entreprise(Utilisateur u) {
         if (!"ENTREPRISE".equals(u.getRole())) {
             throw new ForbiddenException("Action reservee aux entreprises.");
         }
         Entreprise e = entrepriseDao.trouverParUtilisateur(u.getId());
         if (e == null) {
-            entrepriseDao.inserer(u.getId(), u.getNom(), null, null);
-            e = entrepriseDao.trouverParUtilisateur(u.getId());
+            throw new ResourceNotFoundException("Profil entreprise introuvable.");
         }
         return e;
     }
